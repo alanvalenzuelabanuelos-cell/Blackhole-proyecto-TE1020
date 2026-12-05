@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a0a23">
 <meta name="description" content="Blackhole01: Atlas Eléctrico de México y Cotizador Fotovoltaico. Proyecto académico TE1020.">
 <title>Blackhole01 · Atlas Eléctrico y Cotizador Solar</title>
-<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="solar.css?v=et12-20261106"><script src="app.js" defer></script><script src="maps.js" defer></script><script src="solar.js?v=reporte-final-1" defer></script>
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="solar.css?v=et12-20261106"><script src="app.js" defer></script><script src="maps.js" defer></script><script src="solar.js?v=cotizacion-automatica-1" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Saltar al contenido</a>
@@ -118,7 +118,7 @@
   <div class="pageheading solar-heading">
     <span class="eyebrow">BLACKHOLE01 SOLAR · PHOTON LABS · TE1020</span>
     <h1 id="solarTitle">Cotizador <em>fotovoltaico</em></h1>
-    <p>Del inventario eléctrico a una propuesta técnico-comercial. Datos del cliente y componentes ingresados por el usuario: sin precios, marcas ni radiación inventados.</p>
+    <p>Cotiza tu aula con equipos, precios en pesos y proveedores precargados. Puedes revisar las fuentes y ajustar los supuestos antes de descargar el PDF.</p>
     <div class="solar-top-tags"><span>◈ Cálculo en navegador</span><span>◎ Equipo comercial documentado</span><span>✧ PDF descargable</span></div>
   </div>
   <div class="solar-notice" role="note"><strong>Proyecto académico de dimensionamiento preliminar.</strong> Este cotizador no sustituye el análisis eléctrico, estructural, de protecciones ni la revisión de un profesional autorizado. Las cifras no constituyen una oferta comercial hasta verificar productos, precios, mediciones, conexión y normativa vigente.</div>
@@ -138,6 +138,9 @@
   <div class="solar-step-content">
     <section class="solar-screen" data-solar-screen="0" aria-labelledby="solarStep1Title">
       <div class="solar-screen-head"><span class="eyebrow">01 · ESTUDIO DE CARGAS</span><h2 id="solarStep1Title">¿Cuánto consume el aula?</h2><p>Captura la potencia de cada equipo en watts y las horas que se usa al día. También puedes probar el cálculo con un aula simulada.</p></div>
+      <div class="solar-notice solar-note-blue"><button type="button" class="btn primary" data-auto-quote>Obtener cotización automática</button>
+        <p>Usa tu inventario o, si está vacío, el aula de demostración. La propuesta usa paneles Jinko, inversor Growatt de red sin baterías y precios publicados en México. Para los campos vacíos se aplican los supuestos del ejemplo de Culiacán.</p>
+        <span class="solar-form-message" id="solarAutomaticMessage" role="status"></span></div>
       <div class="solar-fields solar-two">
         <label>Proyecto o aula <input id="solarProject" placeholder="Ej. Aula de laboratorio A" maxlength="90"></label>
         <label>Institución / cliente <input id="solarClient" placeholder="Nombre de la escuela o cliente" maxlength="90"></label>
@@ -151,8 +154,8 @@
       <p class="solar-caption">Cálculo: Σ(cantidad × W × horas/día)/1000. El máximo simultáneo considera todos los equipos conectados a la vez; podría diferir de una medición real. La energía anual supone 52 semanas.</p>
     </section>
     <section class="solar-screen" data-solar-screen="1" hidden aria-labelledby="solarStep2Title">
-      <div class="solar-screen-head"><span class="eyebrow">02 · COMPONENTES REALES</span><h2 id="solarStep2Title">Catálogo comercial verificable</h2><p>Selecciona referencias de fabricante para calcular Diseño. Registra la marca, modelo, proveedor, precio vigente y enlace de cotización únicamente cuando necesites una propuesta económica.</p></div>
-      <div class="solar-notice solar-note-blue"><strong>Referencias técnicas listas para usar:</strong> hay modelos de paneles Canadian Solar e inversores Growatt con datos tomados de fichas oficiales. <strong>Sus precios y disponibilidad no están verificados.</strong> Puedes seleccionar esos modelos en Diseño; para elaborar el presupuesto, completa el precio de un proveedor real.</div><div class="solar-section-title"><h3>Fichas de fabricante disponibles</h3><span class="solar-subtle">2 paneles y 2 inversores, sin precios</span></div><div id="solarReferenceList" class="solar-reference-grid"></div>
+      <div class="solar-screen-head"><span class="eyebrow">02 · COMPONENTES REALES</span><h2 id="solarStep2Title">Catálogo comercial verificable</h2><p>La cotización automática ya incluye precio y proveedor. Usa el catálogo si quieres registrar una oferta distinta.</p></div>
+      <button class="btn primary" type="button" data-auto-quote>Cotizar con equipos precargados de red</button><div class="solar-notice solar-note-blue"><strong>Referencias técnicas listas para usar:</strong> hay modelos de paneles Canadian Solar e inversores Growatt con datos tomados de fichas oficiales. <strong>Sus precios y disponibilidad no están verificados.</strong> Puedes seleccionar esos modelos en Diseño; para elaborar el presupuesto, completa el precio de un proveedor real.</div><div class="solar-section-title"><h3>Fichas de fabricante disponibles</h3><span class="solar-subtle">2 paneles y 2 inversores, sin precios</span></div><div id="solarReferenceList" class="solar-reference-grid"></div>
       <form id="solarCatalogForm" class="solar-product-form" novalidate>
         <div class="solar-fields solar-three">
           <label>Tipo de componente <select id="solarProductType"><option value="panel">Panel fotovoltaico</option><option value="inverter">Inversor</option><option value="battery">Batería</option></select></label>
@@ -233,7 +236,7 @@
  <div class="solar-actions"><button type="button" class="solar-small-btn" id="solarUsePanelWp">Usar Wp del panel seleccionado</button><button type="button" class="btn primary" id="solarQuickCalculate">Calcular dimensionamiento preliminar</button><span id="solarQuickMessage" class="solar-form-message" role="status"></span></div>
  <div id="solarQuickSummary" class="solar-summary" aria-live="polite"><p class="solar-empty">Primero captura las cargas en el paso 1 y escribe HSP, PR y la potencia de un panel.</p></div>
 </div>
-<div class="solar-actions"><button type="button" class="btn primary" id="solarCalculate">Calcular propuesta</button><span id="solarCalcMessage" class="solar-form-message" role="status"></span></div>
+<div class="solar-actions"><button type="button" class="btn primary" id="solarCalculate">Comprobar diseño seleccionado</button><button type="button" class="solar-small-btn" data-auto-quote>Cotizar con equipos precargados de red</button><span id="solarCalcMessage" class="solar-form-message" role="status"></span></div>
       <div class="solar-summary" id="solarSizingSummary" aria-live="polite"><p class="solar-empty">Registra las cargas y HSP/PR; selecciona uno de los paneles e inversores con ficha de fabricante. El cálculo técnico funciona sin precios.</p></div>
       <div class="solar-safety"><strong>Revisión pendiente por especialista:</strong> temperatura ambiente mínima y Voc en frío, conductores, protecciones, puesta a tierra, tensión de red, número de entradas por MPPT, BMS, normativa y estudio estructural. No conectar equipos basándose exclusivamente en este simulador.</div>
     </section>
