@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a0a23">
 <meta name="description" content="Blackhole01: Atlas Eléctrico de México y Cotizador Fotovoltaico. Proyecto académico TE1020.">
 <title>Blackhole01 · Atlas Eléctrico y Cotizador Solar</title>
-<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="solar.css?v=et12-20261106"><script src="app.js" defer></script><script src="maps.js" defer></script><script src="solar.js?v=et12-20261106" defer></script>
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="solar.css?v=et12-20261106"><script src="app.js" defer></script><script src="maps.js" defer></script><script src="solar.js?v=reporte-final-1" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Saltar al contenido</a>
@@ -137,13 +137,14 @@
   </nav>
   <div class="solar-step-content">
     <section class="solar-screen" data-solar-screen="0" aria-labelledby="solarStep1Title">
-      <div class="solar-screen-head"><span class="eyebrow">01 · ESTUDIO DE CARGAS</span><h2 id="solarStep1Title">¿Cuánto consume el aula?</h2><p>Registra cada tipo de equipo. La potencia es W; el consumo calculado depende también de las horas de uso. No hay cargas ficticias precargadas.</p></div>
+      <div class="solar-screen-head"><span class="eyebrow">01 · ESTUDIO DE CARGAS</span><h2 id="solarStep1Title">¿Cuánto consume el aula?</h2><p>Captura la potencia de cada equipo en watts y las horas que se usa al día. También puedes probar el cálculo con un aula simulada.</p></div>
       <div class="solar-fields solar-two">
         <label>Proyecto o aula <input id="solarProject" placeholder="Ej. Aula de laboratorio A" maxlength="90"></label>
         <label>Institución / cliente <input id="solarClient" placeholder="Nombre de la escuela o cliente" maxlength="90"></label>
         <label>Días de uso por semana <input id="solarDays" type="number" min="1" max="7" step="1" placeholder="1 a 7"></label>
         <label>Municipio y estado <input id="solarLocation" placeholder="Para contextualizar irradiación" maxlength="100"></label>
       </div>
+      <div class="solar-notice solar-note-blue"><button class="solar-small-btn" type="button" id="solarLoadDemo">Cargar aula de demostración</button> <span>Ejemplo editable con potencias y horarios supuestos para una semana de cinco días.</span></div>
       <div class="solar-section-title"><h3>Inventario de cargas</h3><button class="solar-small-btn" type="button" id="solarAddLoad">+ Agregar equipo</button></div>
       <div class="solar-table-wrap"><table class="solar-table" aria-label="Equipos del aula"><thead><tr><th>Equipo</th><th>Cantidad</th><th>Potencia por equipo (W)</th><th>Horas por día de uso</th><th>Energía (kWh/día)</th><th>Acción</th></tr></thead><tbody id="solarLoadRows"><tr><td colspan="6" class="solar-empty-cell">Agrega los equipos del aula para comenzar.</td></tr></tbody></table></div>
       <div class="solar-result-strip"><div><small>Demanda simultánea teórica</small><strong id="solarTotalW">— W</strong></div><div><small>Energía por día de uso</small><strong id="solarTotalDay">— kWh/día</strong></div><div><small>Energía anual estimada</small><strong id="solarTotalYear">— kWh/año</strong></div></div>
@@ -202,6 +203,13 @@
     </section>
     <section class="solar-screen" data-solar-screen="2" hidden aria-labelledby="solarStep3Title">
       <div class="solar-screen-head"><span class="eyebrow">03 · MODELO FOTOVOLTAICO</span><h2 id="solarStep3Title">Dimensionamiento y compatibilidad</h2><p>La energía se calcula con horas solares pico y rendimiento global ingresados. El arreglo serie/paralelo se propone mediante comprobaciones eléctricas preliminares a condiciones estándar (STC).</p></div>
+      <div class="solar-notice solar-note-blue">
+        <strong>Ejemplo de diseño para Culiacán</strong>
+        <p>La irradiación global horizontal media es de 5.810 kWh/m² al día, equivalente a 5.81 horas solares pico. El ejemplo usa el plano horizontal como aproximación y supone un factor de desempeño de 0.80. La orientación y las sombras del aula pueden cambiar la generación.</p>
+        <p><a href="https://www.implanculiacan.mx/descargas/planes/PDUCPC_2021/01%20DOCUMENTO/____PDUCPC%202021.pdf#page=40" target="_blank" rel="noopener noreferrer">IMPLAN Culiacán, tabla 2, página 40 · Global Solar Atlas (2020)</a></p>
+        <p>Aplica estos valores al inventario actual con el panel Canadian Solar CS6W-535MS y el inversor Growatt MIN 3000TL-X, conectado a red y sin baterías.</p>
+        <button class="solar-small-btn" id="solarCuliacanDesign" type="button">Calcular con el ejemplo de Culiacán</button>
+      </div>
       <div class="solar-fields solar-three">
         <label>Horas solares pico HSP (h/día) <input id="solarHsp" type="number" min="0.1" max="12" step="any" placeholder="Fuente solar del sitio"></label>
         <label>Factor de desempeño PR (0 a 1) <input id="solarPR" type="number" min="0.1" max="1" step="any" placeholder="Supuesto documentado"></label>
@@ -230,7 +238,15 @@
       <div class="solar-safety"><strong>Revisión pendiente por especialista:</strong> temperatura ambiente mínima y Voc en frío, conductores, protecciones, puesta a tierra, tensión de red, número de entradas por MPPT, BMS, normativa y estudio estructural. No conectar equipos basándose exclusivamente en este simulador.</div>
     </section>
     <section class="solar-screen" data-solar-screen="3" hidden aria-labelledby="solarStep4Title">
-      <div class="solar-screen-head"><span class="eyebrow">04 · MODELO COMERCIAL</span><h2 id="solarStep4Title">Inversión, ahorro y retorno</h2><p>Los precios de equipos provienen del catálogo que tú registras. Ingresa los costos de servicios y una tarifa verificable para calcular la evaluación económica.</p></div>
+      <div class="solar-screen-head"><span class="eyebrow">04 · MODELO COMERCIAL</span><h2 id="solarStep4Title">Inversión, ahorro y retorno</h2><p>Puedes usar tus cotizaciones o comparar el diseño con una opción que tiene precios publicados en México. Ajusta la tarifa y los costos a los de tu aula.</p></div>
+      <div class="solar-notice solar-note-blue">
+        <h3>Opción comercial para el aula de Culiacán</h3>
+        <p>Se recalcula el inventario actual con paneles Jinko Solar de 475 Wp y un inversor Growatt MIC de 3 kW conectado a red. Puedes recuperar el diseño de 535 Wp en Diseño con «Calcular con el ejemplo de Culiacán».</p>
+        <div id="solarMarketOffers"></div>
+        <p>Consulta del 4 de diciembre de 2026. El panel incluye IVA. Para envío, Enertik muestra un embalaje opcional de $241 por panel. Confirma el flete a Culiacán y las condiciones fiscales del inversor con su proveedor.</p>
+        <p>Los campos vacíos usan estos supuestos editables: 5.81 horas solares pico, desempeño de 0.80, tarifa de $2.50/kWh, aprovechamiento del 50 %, operación de $400/año, instalación de $3,500 y materiales de $4,000. Otros costos parten de $0 para retiro en bodega. Para entrega, agrega embalaje y flete en «Otros costos».</p>
+        <button type="button" class="solar-small-btn" id="solarMarketQuote">Cotizar con precios de México</button>
+      </div>
       <div class="solar-fields solar-three">
         <label>Tarifa de electricidad (MXN/kWh) <input id="solarTariff" type="number" min="0" step="any" placeholder="Según recibo y tarifa"></label>
         <label>Energía FV aprovechable (%) <input id="solarUtilization" type="number" min="0" max="100" step="any" placeholder="0 a 100 · supuesto"></label>
@@ -258,3 +274,4 @@
 <footer>© 2026 BLACKHOLE01 · Photon Labs · TE1020 · Proyecto académico · <a href="#fuentes">Fuentes y limitaciones</a></footer>
 </div></div>
 </body></html>
+
