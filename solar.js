@@ -36,8 +36,25 @@
       datasheet:'https://latam.growatt.com/upload/file/MIN_2500-6000TL-X_Hoja_de_datos_MX.pdf',
       attrs:{acW:5000,dcW:7000,dcMaxV:550,mpptMin:80,mpptMax:550,dcMaxI:13.5,maxIsc:16.9,mppts:2,stringsPerMppt:1,startV:100}}
   ];
+  const PUBLISHED_OFFERS = [
+    {
+      id: 'mx_jinko_475_20261204', type: 'panel', brand: 'Jinko Solar', model: 'JKM475N-60HL4-V',
+      price: 2170, vendor: 'Enertik México', date: '2026-12-04',
+      url: 'https://enertik.com/mx/tienda/fotovoltaica/paneles-solares/panel-solar-jinko-solar-monocristalino-n-type-topcon-tiger-neo-60-475w/',
+      datasheet: 'https://www.jinkosolar.com/uploads/JKM460-480N-60HL4-%28V%29-F4-EN.pdf',
+      attrs: {pmp: 475, voc: 42.54, vmp: 35.21, isc: 14.23, imp: 13.49, vocTc: -0.25}
+    },
+    {
+      id: 'mx_growatt_mic_3000_20261204', type: 'inverter', brand: 'Growatt', model: 'MIC 3000TL-X2',
+      price: 8900.54, vendor: 'PGI Energy México', date: '2026-12-04',
+      url: 'https://www.pgienergy.mx/productos/inversor-de-red-growatt-mic-3kw-1f-220v-tl-x2-1-mppt/?entry_path=category',
+      datasheet: 'https://latam.growatt.com/upload/file/MIC_1000-3300TL-X2_Hoja_de_datos_MX_20241114.pdf',
+      attrs: {acW: 3000, dcW: 4500, dcMaxV: 550, mpptMin: 50, mpptMax: 550, dcMaxI: 16,
+        maxIsc: 24, mppts: 1, stringsPerMppt: 1, startV: 50}
+    }
+  ];
   const initial = {fields:{},loads:[],products:[],selectedStep:0};
-  function findProduct(type,id){return state.products.find(p=>p.id===id&&p.type===type)||REFERENCE_PRODUCTS.find(p=>p.id===id&&p.type===type)||null;}
+  function findProduct(type,id){return state.products.find(p=>p.id===id&&p.type===type)||REFERENCE_PRODUCTS.find(p=>p.id===id&&p.type===type)||PUBLISHED_OFFERS.find(p=>p.id===id&&p.type===type)||null;}
 
   let state = {...initial,fields:{},loads:[],products:[]};
   let sizing=null,finance=null,editingProduct=null;
@@ -183,6 +200,13 @@
       if(refs.length){
         const group=document.createElement('optgroup');group.label='Referencias técnicas del fabricante · precio pendiente';
         refs.forEach(p=>group.append(new Option(p.brand+' '+p.model,p.id)));
+        e.append(group);
+      }
+      const offers = PUBLISHED_OFFERS.filter(p => p.type === type);
+      if (offers.length) {
+        const group = document.createElement('optgroup');
+        group.label = 'Precios publicados en México';
+        for (const p of offers) group.append(new Option(p.brand + ' ' + p.model, p.id));
         e.append(group);
       }
       const user=state.products.filter(x=>x.type===type);
@@ -420,6 +444,39 @@
     $('solarSizingSummary').scrollIntoView({block: 'start'});
   }
 
+  function calculateMarketQuote() {
+    try {
+      loadSummary();
+    } catch (error) {
+      setMessage('solarFinanceMessage', error.message + ' Revisa el paso Consumo.');
+      return;
+    }
+    const [panel, inverter] = PUBLISHED_OFFERS;
+    const fields = {
+      solarSelectedPanel: panel.id, solarSelectedInverter: inverter.id,
+      solarQuickWp: String(panel.attrs.pmp), solarQuickSource: panel.datasheet,
+      solarMode: 'grid', solarBatteryMode: 'none'
+    };
+    const defaults = {
+      solarHsp: '5.81', solarPR: '0.80', solarTariff: '2.50', solarUtilization: '50',
+      solarOM: '400', solarInstall: '3500', solarBOS: '4000', solarOther: '0'
+    };
+    for (const [id, value] of Object.entries(defaults)) {
+      if (get(id) === '') fields[id] = value;
+    }
+    for (const [id, value] of Object.entries(fields)) {
+      $(id).value = value;
+      state.fields[id] = value;
+    }
+    persist();
+    showBatteryFields();
+    renderTechnicalSelection();
+    invalidate(true);
+    onCalculate();
+    if (sizing) onEvaluate();
+    else setMessage('solarFinanceMessage', $('solarCalcMessage').textContent);
+  }
+
   function onCalculate(){
     try{sizing=computeSizing();finance=null;renderSizing(sizing);
     setMessage('solarCalcMessage','Diseño calculado con especificaciones técnicas. Para presupuestar, registra precios comprobables de los modelos seleccionados.',true);
@@ -446,9 +503,18 @@
   }
   function moneyList(root,rows){const list=make('div',undefined,'solar-money-list');for(const [k,v] of rows){const item=make('div');item.append(make('span',k),make('strong',mxn(v)));list.append(item)}root.append(list);}
   function renderFinance(f){const root=$('solarFinanceSummary');root.replaceChildren(make('h3','Presupuesto preliminar · MXN'));
+    for (const [product, count] of [[sizing.panel, sizing.array.n], [sizing.inverter, 1]]) {
+      const row = make('p', count + ' × ' + product.brand + ' ' + product.model + ' · ' + mxn(product.price) + ' por unidad · ');
+      const link = make('a', product.vendor + ' (' + product.date + ')');
+      link.href = product.url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      row.append(link);
+      root.append(row);
+    }
     moneyList(root,[...f.costs,['Inversión total',f.total]]);
     root.append(statGrid([['Energía compensable (estimada)',fmt(f.offsetKwh,1)+' kWh/año'],['Ahorro bruto teórico',mxn(f.grossAnnual)+'/año'],['Ahorro neto teórico',mxn(f.netAnnual)+'/año'],['Retorno simple',f.payback===null?'No recuperable bajo supuestos':fmt(f.payback,1)+' años']]));
-    root.append(make('p','El supuesto '+fmt(f.util)+' % de energía FV aprovechable lo introdujo el usuario. El ahorro teórico se limita al consumo anual; no garantiza compensación, créditos ni tarifa futura.','solar-caption'));
+    root.append(make('p','El cálculo supone que se aprovecha el '+fmt(f.util)+' % de la generación. El ahorro teórico se limita al consumo anual; no garantiza compensación, créditos ni tarifa futura.','solar-caption'));
     $('solarKpiBudget').textContent=mxn(f.total);$('solarKpiStatus').textContent='Cotización preliminar';
   }
   function renderReport(){
@@ -514,7 +580,7 @@
     const pdf=pdfWriter();const data=sizing,econ=finance;
     const name=(get('solarProject').trim()||'Proyecto solar de aula').slice(0,66),client=(get('solarClient').trim()||'Cliente sin especificar').slice(0,70),place=(get('solarLocation').trim()||'Ubicación sin especificar').slice(0,70);
     const date=new Date().toLocaleDateString('es-MX',{day:'2-digit',month:'long',year:'numeric'});
-    pdf.create();pdf.rect(0,0,612,792,'#0a0a23');pdf.rect(0,0,612,13,'#3b82f6');pdf.rect(0,13,612,6,'#a855f7');pdf.txt('B L A C K H O L E 0 1',52,100,15,true,'#22d3ee');pdf.txt('PHOTON LABS  /  TE1020',52,124,10,false,'#c0cef4');pdf.txt('PROPUESTA',52,229,33,true,'#ffffff');pdf.txt('FOTOVOLTAICA',52,268,33,true,'#ffffff');pdf.rect(52,298,110,5,'#22d3ee');pdf.para(name,52,342,505,16,23,'#e8edff');pdf.txt('Cliente: '+client,52,413,11,false,'#c7d8fa');pdf.txt('Sitio: '+place,52,435,11,false,'#c7d8fa');pdf.txt('Fecha: '+date,52,457,11,false,'#c7d8fa');pdf.rect(52,519,506,151,'#17264a');pdf.txt('RESUMEN PRELIMINAR',72,547,11,true,'#22d3ee');pdf.txt('Arreglo solar: '+fmt(data.array.dcW/1000,2)+' kWp  |  '+data.array.n+' módulos',72,586,13,true,'#ffffff');pdf.txt('Inversión estimada: '+mxn(econ.total),72,614,13,true,'#ffffff');pdf.txt('Ahorro neto teórico anual: '+mxn(econ.netAnnual),72,642,11,false,'#d6e4ff');pdf.para('Documento académico. Todos los costos y productos fueron registrados por el usuario; la operación no ha sido certificada para instalación real.',52,714,505,9,14,'#cbd7ec');
+    pdf.create();pdf.rect(0,0,612,792,'#0a0a23');pdf.rect(0,0,612,13,'#3b82f6');pdf.rect(0,13,612,6,'#a855f7');pdf.txt('B L A C K H O L E 0 1',52,100,15,true,'#22d3ee');pdf.txt('PHOTON LABS  /  TE1020',52,124,10,false,'#c0cef4');pdf.txt('PROPUESTA',52,229,33,true,'#ffffff');pdf.txt('FOTOVOLTAICA',52,268,33,true,'#ffffff');pdf.rect(52,298,110,5,'#22d3ee');pdf.para(name,52,342,505,16,23,'#e8edff');pdf.txt('Cliente: '+client,52,413,11,false,'#c7d8fa');pdf.txt('Sitio: '+place,52,435,11,false,'#c7d8fa');pdf.txt('Fecha: '+date,52,457,11,false,'#c7d8fa');pdf.rect(52,519,506,151,'#17264a');pdf.txt('RESUMEN PRELIMINAR',72,547,11,true,'#22d3ee');pdf.txt('Arreglo solar: '+fmt(data.array.dcW/1000,2)+' kWp  |  '+data.array.n+' módulos',72,586,13,true,'#ffffff');pdf.txt('Inversión estimada: '+mxn(econ.total),72,614,13,true,'#ffffff');pdf.txt('Ahorro neto teórico anual: '+mxn(econ.netAnnual),72,642,11,false,'#d6e4ff');pdf.para('Propuesta académica preliminar. Los precios de equipos se documentan en las referencias. Tarifa, servicios y operación son entradas editables del escenario.',52,714,505,9,14,'#cbd7ec');
     pdf.common('Resumen de consumo',2);
     pdf.labelValue('Consumo por día de uso',fmt(data.load.day,3)+' kWh',44,126);pdf.labelValue('Consumo anual estimado',fmt(data.load.year,2)+' kWh',309,126);
     pdf.labelValue('Demanda simultánea teórica',fmt(data.load.peak,2)+' W',44,202);pdf.labelValue('Días de uso por semana',String(data.load.days),309,202);
@@ -538,7 +604,7 @@
     const base=y+64;
     pdf.labelValue('Energía anual compensable',fmt(econ.offsetKwh,1)+' kWh',44,base);pdf.labelValue('Ahorro bruto teórico anual',mxn(econ.grossAnnual),309,base);
     pdf.labelValue('Ahorro neto anual',mxn(econ.netAnnual),44,base+76);pdf.labelValue('Retorno simple',econ.payback===null?'No recuperable':fmt(econ.payback,1)+' años',309,base+76);
-    pdf.para('Tarifa: '+mxn(econ.tariff)+'/kWh. Fracción de generación aprovechable indicada por el usuario: '+fmt(econ.util)+' %. Operación anual: '+mxn(econ.om)+'. El ahorro calculado no incluye impuestos, cargos fijos ni mecanismos regulatorios de compensación.',44,633,512,9,15);
+    pdf.para('Tarifa: '+mxn(econ.tariff)+'/kWh. Fracción de generación aprovechable del escenario: '+fmt(econ.util)+' %. Operación anual: '+mxn(econ.om)+'. El ahorro calculado no incluye impuestos, cargos fijos ni mecanismos regulatorios de compensación.',44,633,512,9,15);
     pdf.common('Evidencia, supuestos y límites',5);
     let sy=125;
     const sources=[data.panel,data.inverter,...(data.storage?[data.battery]:[])];
@@ -616,6 +682,16 @@
     $('solarGoToLoads').addEventListener('click',()=>setStep(0));
     $('solarGoToCatalog').addEventListener('click',()=>setStep(1));
     ['solarSelectedPanel','solarSelectedInverter','solarBatteryMode'].forEach(id=>$(id).addEventListener('change',renderTechnicalSelection));
+    for (const p of PUBLISHED_OFFERS) {
+      const row = make('p');
+      const link = make('a', p.vendor);
+      link.href = p.url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      row.append(p.brand + ' ' + p.model + ' · ' + mxn(p.price) + ' MXN por unidad · ', link);
+      $('solarMarketOffers').append(row);
+    }
+    $('solarMarketQuote').addEventListener('click', calculateMarketQuote);
     $('solarCuliacanDesign').addEventListener('click',calculateCuliacanExample);
     $('solarCalculate').addEventListener('click',onCalculate);$('solarEvaluate').addEventListener('click',onEvaluate);
     $('solarExportJSON').addEventListener('click',exportJSON);$('solarImportJSON').addEventListener('click',()=>$('solarJSONFile').click());$('solarJSONFile').addEventListener('change',e=>{importJSON(e.target.files[0]);e.target.value='';});
@@ -623,3 +699,4 @@
   }
   init();
 })();
+
