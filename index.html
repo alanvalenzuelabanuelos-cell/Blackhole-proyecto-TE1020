@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a0a23">
 <meta name="description" content="Blackhole01: Atlas Eléctrico de México y Cotizador Fotovoltaico. Proyecto académico TE1020.">
 <title>Blackhole01 · Atlas Eléctrico y Cotizador Solar</title>
-<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="solar.css?v=et12-20261106"><script src="app.js" defer></script><script src="maps.js" defer></script><script src="solar.js?v=et12-20261106" defer></script>
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="solar.css?v=et12-20261106"><script src="app.js" defer></script><script src="maps.js" defer></script><script src="solar.js?v=aula-demo-1" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Saltar al contenido</a>
@@ -137,13 +137,14 @@
   </nav>
   <div class="solar-step-content">
     <section class="solar-screen" data-solar-screen="0" aria-labelledby="solarStep1Title">
-      <div class="solar-screen-head"><span class="eyebrow">01 · ESTUDIO DE CARGAS</span><h2 id="solarStep1Title">¿Cuánto consume el aula?</h2><p>Registra cada tipo de equipo. La potencia es W; el consumo calculado depende también de las horas de uso. No hay cargas ficticias precargadas.</p></div>
+      <div class="solar-screen-head"><span class="eyebrow">01 · ESTUDIO DE CARGAS</span><h2 id="solarStep1Title">¿Cuánto consume el aula?</h2><p>Captura la potencia de cada equipo en watts y las horas que se usa al día. También puedes probar el cálculo con un aula simulada.</p></div>
       <div class="solar-fields solar-two">
         <label>Proyecto o aula <input id="solarProject" placeholder="Ej. Aula de laboratorio A" maxlength="90"></label>
         <label>Institución / cliente <input id="solarClient" placeholder="Nombre de la escuela o cliente" maxlength="90"></label>
         <label>Días de uso por semana <input id="solarDays" type="number" min="1" max="7" step="1" placeholder="1 a 7"></label>
         <label>Municipio y estado <input id="solarLocation" placeholder="Para contextualizar irradiación" maxlength="100"></label>
       </div>
+      <div class="solar-notice solar-note-blue"><button class="solar-small-btn" type="button" id="solarLoadDemo">Cargar aula de demostración</button> <span>Ejemplo editable con potencias y horarios supuestos para una semana de cinco días.</span></div>
       <div class="solar-section-title"><h3>Inventario de cargas</h3><button class="solar-small-btn" type="button" id="solarAddLoad">+ Agregar equipo</button></div>
       <div class="solar-table-wrap"><table class="solar-table" aria-label="Equipos del aula"><thead><tr><th>Equipo</th><th>Cantidad</th><th>Potencia por equipo (W)</th><th>Horas por día de uso</th><th>Energía (kWh/día)</th><th>Acción</th></tr></thead><tbody id="solarLoadRows"><tr><td colspan="6" class="solar-empty-cell">Agrega los equipos del aula para comenzar.</td></tr></tbody></table></div>
       <div class="solar-result-strip"><div><small>Demanda simultánea teórica</small><strong id="solarTotalW">— W</strong></div><div><small>Energía por día de uso</small><strong id="solarTotalDay">— kWh/día</strong></div><div><small>Energía anual estimada</small><strong id="solarTotalYear">— kWh/año</strong></div></div>
