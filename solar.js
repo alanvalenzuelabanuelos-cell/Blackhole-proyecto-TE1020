@@ -368,11 +368,27 @@
   }
   function statGrid(items){const grid=make('div',undefined,'solar-stat-grid');items.forEach(([label,value])=>{const d=make('div');d.append(make('small',label),make('strong',value));grid.append(d)});return grid;}
   function printCheck(checks,parent){const box=make('div',undefined,'solar-checks');checks.forEach(c=>box.append(make('p',c.text,c.kind==='ok'?'':'warn')));parent.append(box);}
+  function backupComparison(dailyEnergy) {
+    const usable = 3.552 * 0.90 * 0.90;
+    const count = Math.ceil(dailyEnergy / usable);
+    if (count > 16) return 'El consumo rebasa el alcance de este ejemplo de hasta 16 módulos en paralelo.';
+    return count + ' módulos Pylontech US3000C en paralelo a 48 V. Capacidad nominal de ' +
+      fmt(count * 3.552, 3) + ' kWh y energía útil estimada de ' + fmt(count * usable, 3) +
+      ' kWh, equivalente a ' + fmt(count * usable / dailyEnergy, 2) + ' días de uso del aula.';
+  }
   function renderSizing(result){const root=$('solarSizingSummary');root.replaceChildren(make('h3','Propuesta de dimensionamiento · cálculo preliminar'));
     root.append(statGrid([['Potencia FV requerida',fmt(result.kwRequired,3)+' kWp'],['Potencia FV del arreglo',fmt(result.array.dcW/1000,3)+' kWp'],['Paneles propuestos',result.array.n+' unidades'],['Serie × paralelo',result.array.series+' × '+result.array.parallel],['Generación teórica/día',fmt(result.dayGeneration,2)+' kWh'],['Generación teórica/año',fmt(result.annualGeneration,1)+' kWh']]));
     root.append(make('p','Consumo por día de uso: '+fmt(result.load.day,3)+' kWh. Potencia requerida: '+fmt(result.load.day,3)+' ÷ ('+fmt(result.hsp)+' × '+fmt(result.pr)+') = '+fmt(result.kwRequired,3)+' kWp.','solar-caption'));
     root.append(make('p','Potencia pico teórica del aula: '+fmt(result.load.peak,1)+' W; inversor: '+fmt(result.inverter.attrs.acW)+' W CA. La generación usa HSP y PR introducidos; no modela sombras ni producción horaria.','solar-caption'));
     if(result.storage)root.append(statGrid([['Baterías',result.storage.n+' unidades'],['Capacidad nominal',fmt(result.storage.nominalKwh,2)+' kWh'],['Voltaje nominal del banco',fmt(result.storage.voltage)+' V']]));
+    if (!result.storage) {
+      root.append(make('h4','Comparación de almacenamiento para un día de uso'));
+      root.append(make('p',backupComparison(result.load.day)));
+      root.append(make('p','Supuestos de comparación: descarga del 90 % y rendimiento del 90 %. Esta opción requiere un inversor para baterías compatible y se excluye del presupuesto a red.'));
+      const source = make('a','Datos del módulo Pylontech US3000C · Enertik México');
+      source.href = 'https://enertik.com/mx/tienda/sistemas-de-almacenamiento/baterias-de-litio/bateria-de-litio-pylontech-48v-3552wh/';
+      source.target = '_blank'; source.rel = 'noopener noreferrer'; root.append(source);
+    }
     printCheck(result.checks,root);
     if(result.panel.technicalReference||result.inverter.technicalReference){root.append(make('p','Diseño calculado con ficha de fabricante, sin precios ni comprobación de disponibilidad. Para obtener presupuesto y PDF registra las cotizaciones en el paso Catálogo.','solar-price-pending'));}
     $('solarKpiArray').textContent=fmt(result.array.dcW/1000,2)+' kWp';
@@ -556,7 +572,10 @@
       for(const word of words){if((lineWords.join(' ')+' '+word).trim().length>limit && lineWords.length){txt(lineWords.join(' '),x,y+cur*leading,size,false,color);cur++;lineWords=[];}if(word.length>limit){const chunks=word.match(new RegExp('.{1,'+limit+'}','g'))||[word];for(let i=0;i<chunks.length-1;i++){txt(chunks[i],x,y+cur*leading,size,false,color);cur++;}lineWords=[chunks[chunks.length-1]];}else lineWords.push(word);}
       if(lineWords.length){txt(lineWords.join(' '),x,y+cur*leading,size,false,color);cur++;}return y+cur*leading;
     }
-    function common(title,no){create();rect(0,0,w,12,'#3b82f6');rect(0,12,w,6,'#a855f7');txt('BLACKHOLE01  /  PHOTON LABS',44,45,10,true,'#214d99');txt(title,44,86,22,true,'#0a0a23');line(44,101,568,101,'#dde7f4');line(44,749,568,749,'#dde7f4');txt('Propuesta académica preliminar - no válida para construcción ni oferta definitiva.',44,766,8,false,'#566781');txt('Página '+no,525,766,8,false,'#566781');}
+    function logo(){
+      page.ops.push('q 1 0.30 -0.30 1 504 688 cm 0.25 0.81 0.98 RG 3 w 22 0 m 22 12 12 22 0 22 c -12 22 -22 12 -22 0 c -22 -12 -12 -22 0 -22 c 12 -22 22 -12 22 0 c S 0.66 0.34 0.97 RG 3 w 42 0 m 42 6 23 10 0 10 c -23 10 -42 6 -42 0 c -42 -6 -23 -10 0 -10 c 23 -10 42 -6 42 0 c S Q');
+    }
+    function common(title,no){create();rect(0,0,w,12,'#3b82f6');rect(0,12,w,6,'#a855f7');txt('BLACKHOLE01  /  TE1020',44,45,10,true,'#214d99');txt(title,44,86,22,true,'#0a0a23');line(44,101,568,101,'#dde7f4');line(44,749,568,749,'#dde7f4');txt('Propuesta académica preliminar - no válida para construcción ni oferta definitiva.',44,766,8,false,'#566781');txt('Página '+no,525,766,8,false,'#566781');}
     function labelValue(label,value,x,y,width=247){rect(x,y,width,62,'#edf4ff');txt(label,x+13,y+20,9,false,'#506684');const display=String(value);txt(display.length>27?display.slice(0,27):display,x+13,y+45,15,true,'#183766');}
     function tableHeader(headers,x,y,widths){let xx=x;headers.forEach((text,i)=>{rect(xx,y,widths[i],26,'#1e3b68');txt(text,xx+7,y+18,9,true,'#ffffff');xx+=widths[i]});return y+26;}
     function tableRow(cells,x,y,widths,index){let xx=x;cells.forEach((v,i)=>{rect(xx,y,widths[i],27,index%2?'#f5f8fc':'#eaf1fa');txt(String(v).slice(0,Math.floor(widths[i]/5.3)),xx+7,y+18,9,false,'#1c2d47');xx+=widths[i]});return y+27;}
@@ -574,13 +593,13 @@
       const bytes=new Uint8Array(data.length);for(let i=0;i<data.length;i++)bytes[i]=data.charCodeAt(i)&255;
       return new Blob([bytes],{type:'application/pdf'});
     }
-    return {create,common,rect,txt,line,para,labelValue,tableHeader,tableRow,finish};
+    return {create,logo,common,rect,txt,line,para,labelValue,tableHeader,tableRow,finish};
   }
   function makePDF(){if(!sizing||!finance)throw Error('Primero calcula el diseño y la evaluación.');
     const pdf=pdfWriter();const data=sizing,econ=finance;
     const name=(get('solarProject').trim()||'Proyecto solar de aula').slice(0,66),client=(get('solarClient').trim()||'Cliente sin especificar').slice(0,70),place=(get('solarLocation').trim()||'Ubicación sin especificar').slice(0,70);
     const date=new Date().toLocaleDateString('es-MX',{day:'2-digit',month:'long',year:'numeric'});
-    pdf.create();pdf.rect(0,0,612,792,'#0a0a23');pdf.rect(0,0,612,13,'#3b82f6');pdf.rect(0,13,612,6,'#a855f7');pdf.txt('B L A C K H O L E 0 1',52,100,15,true,'#22d3ee');pdf.txt('PHOTON LABS  /  TE1020',52,124,10,false,'#c0cef4');pdf.txt('PROPUESTA',52,229,33,true,'#ffffff');pdf.txt('FOTOVOLTAICA',52,268,33,true,'#ffffff');pdf.rect(52,298,110,5,'#22d3ee');pdf.para(name,52,342,505,16,23,'#e8edff');pdf.txt('Cliente: '+client,52,413,11,false,'#c7d8fa');pdf.txt('Sitio: '+place,52,435,11,false,'#c7d8fa');pdf.txt('Fecha: '+date,52,457,11,false,'#c7d8fa');pdf.rect(52,519,506,151,'#17264a');pdf.txt('RESUMEN PRELIMINAR',72,547,11,true,'#22d3ee');pdf.txt('Arreglo solar: '+fmt(data.array.dcW/1000,2)+' kWp  |  '+data.array.n+' módulos',72,586,13,true,'#ffffff');pdf.txt('Inversión estimada: '+mxn(econ.total),72,614,13,true,'#ffffff');pdf.txt('Ahorro neto teórico anual: '+mxn(econ.netAnnual),72,642,11,false,'#d6e4ff');pdf.para('Propuesta académica preliminar. Los precios de equipos se documentan en las referencias. Tarifa, servicios y operación son entradas editables del escenario.',52,714,505,9,14,'#cbd7ec');
+    pdf.create();pdf.rect(0,0,612,792,'#0a0a23');pdf.rect(0,0,612,13,'#3b82f6');pdf.rect(0,13,612,6,'#a855f7');pdf.txt('B L A C K H O L E 0 1',52,100,15,true,'#22d3ee');pdf.logo();pdf.txt('CONSULTORÍA SOLAR  /  TE1020',52,124,10,false,'#c0cef4');pdf.txt('PROPUESTA',52,229,33,true,'#ffffff');pdf.txt('FOTOVOLTAICA',52,268,33,true,'#ffffff');pdf.rect(52,298,110,5,'#22d3ee');pdf.para(name,52,342,505,16,23,'#e8edff');pdf.txt('Cliente: '+client,52,413,11,false,'#c7d8fa');pdf.txt('Sitio: '+place,52,435,11,false,'#c7d8fa');pdf.txt('Fecha: '+date,52,457,11,false,'#c7d8fa');pdf.txt('Responsable: Alan Reginaldo Valenzuela Bañuelos',52,481,11,false,'#c7d8fa');pdf.txt('Matrícula: A01744294',52,499,11,false,'#c7d8fa');pdf.rect(52,519,506,151,'#17264a');pdf.txt('RESUMEN PRELIMINAR',72,547,11,true,'#22d3ee');pdf.txt('Arreglo solar: '+fmt(data.array.dcW/1000,2)+' kWp  |  '+data.array.n+' módulos',72,586,13,true,'#ffffff');pdf.txt('Inversión estimada: '+mxn(econ.total),72,614,13,true,'#ffffff');pdf.txt('Ahorro neto teórico anual: '+mxn(econ.netAnnual),72,642,11,false,'#d6e4ff');pdf.para('Propuesta académica preliminar. Los precios de equipos se documentan en las referencias. Tarifa, servicios y operación son entradas editables del escenario.',52,714,505,9,14,'#cbd7ec');
     pdf.common('Resumen de consumo',2);
     pdf.labelValue('Consumo por día de uso',fmt(data.load.day,3)+' kWh',44,126);pdf.labelValue('Consumo anual estimado',fmt(data.load.year,2)+' kWh',309,126);
     pdf.labelValue('Demanda simultánea teórica',fmt(data.load.peak,2)+' W',44,202);pdf.labelValue('Días de uso por semana',String(data.load.days),309,202);
@@ -643,8 +662,16 @@
       pdf.rect(44,y+5,302*row[1]/costMax,10,i%2?'#22a5cb':'#3b82f6');
       pdf.txt(mxn(row[1]),369,y+14,9,true,'#1d3458');
     });
+    if (!data.storage) {
+      pdf.common('Alternativa de almacenamiento',7);
+      pdf.para('Objetivo: cubrir un día de consumo de '+fmt(data.load.day,3)+' kWh. El sistema cotizado opera conectado a la red. Este banco se presenta como comparación académica y requiere otro inversor compatible.',44,145,508,11,18);
+      pdf.para(backupComparison(data.load.day),44,250,508,12,20);
+      pdf.para('Cada módulo tiene 3.552 kWh nominales. Se supone una profundidad de descarga de 90 % y un rendimiento de 90 %. La autonomía expresa días de uso con el inventario y horario registrados.',44,352,508,11,18);
+      pdf.para('Referencia comercial: Enertik México, consultada el 4 de diciembre de 2026. El precio del banco se excluye de la inversión y del retorno del sistema a red.',44,470,508,10,17);
+      pdf.para('https://enertik.com/mx/tienda/sistemas-de-almacenamiento/baterias-de-litio/bateria-de-litio-pylontech-48v-3552wh/',44,565,508,9,16);
+    }
     if(data.load.loads.length>12){
-      let appendixNumber=7;
+      let appendixNumber=data.storage ? 7 : 8;
       for(let start=12;start<data.load.loads.length;start+=18){
         pdf.common('Anexo: inventario complementario',appendixNumber++);
         let aty=136;
