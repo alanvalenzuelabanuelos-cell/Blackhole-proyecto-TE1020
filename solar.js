@@ -460,6 +460,25 @@
     $('solarSizingSummary').scrollIntoView({block: 'start'});
   }
 
+  function openAutomaticQuote() {
+    if (!state.loads.length) {
+      loadDemoClassroom();
+      if (!state.loads.length) return;
+    }
+    try {
+      loadSummary();
+    } catch (error) {
+      setStep(0);
+      setMessage('solarAutomaticMessage', error.message);
+      $('solarAutomaticMessage').scrollIntoView({block: 'center'});
+      return;
+    }
+    setMessage('solarAutomaticMessage', '');
+    setStep(3);
+    calculateMarketQuote();
+    $('solarFinanceSummary').scrollIntoView({block: 'start'});
+  }
+
   function calculateMarketQuote() {
     try {
       loadSummary();
@@ -684,7 +703,7 @@
     }
     return pdf.finish();
   }
-  function onPDF(){try{if(!get('solarProject').trim()||!get('solarClient').trim()||!get('solarLocation').trim())throw Error('Completa proyecto, cliente y ubicación en el paso 1 para la portada PDF.');
+  function onPDF(){try{
     const file=makePDF(),link=make('a'),url=URL.createObjectURL(file);link.href=url;link.download='Blackhole01_Propuesta_Solar.pdf';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);setMessage('solarReportMessage','PDF generado y descargado. La propuesta es preliminar.',true);
   }catch(err){setMessage('solarReportMessage',err.message);}}
   function init(){fromStorage();loadFields();attachFields();renderLoadRows();renderCatalog();showBatteryFields();updateProductFields();setStep(state.selectedStep);
@@ -718,6 +737,7 @@
       row.append(p.brand + ' ' + p.model + ' · ' + mxn(p.price) + ' MXN por unidad · ', link);
       $('solarMarketOffers').append(row);
     }
+    document.querySelectorAll('[data-auto-quote]').forEach(button => button.addEventListener('click', openAutomaticQuote));
     $('solarMarketQuote').addEventListener('click', calculateMarketQuote);
     $('solarCuliacanDesign').addEventListener('click',calculateCuliacanExample);
     $('solarCalculate').addEventListener('click',onCalculate);$('solarEvaluate').addEventListener('click',onEvaluate);
