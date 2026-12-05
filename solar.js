@@ -85,6 +85,29 @@
     $('solarPosition').textContent='Paso '+(state.selectedStep+1)+' de 5';
     persist();
   }
+  function loadDemoClassroom() {
+    const fields = {
+      solarProject: 'Aula de demostración (simulada)',
+      solarClient: 'Escuela de ejemplo',
+      solarLocation: 'Culiacán, Sinaloa (escenario simulado)',
+      solarDays: '5'
+    };
+    const hasInventory = state.loads.length > 0 || Object.keys(fields).some(id => get(id).trim());
+    if (hasInventory && !window.confirm('¿Reemplazar los datos del aula y su inventario por el ejemplo simulado?')) return;
+
+    state.loads = [
+      {name: 'Luminaria LED', qty: '8', watts: '18', hours: '6'},
+      {name: 'Computadora portátil', qty: '1', watts: '65', hours: '6'},
+      {name: 'Proyector', qty: '1', watts: '250', hours: '3'},
+      {name: 'Aire acondicionado', qty: '1', watts: '1500', hours: '4'}
+    ];
+    Object.assign(state.fields, fields);
+    for (const [id, value] of Object.entries(fields)) $(id).value = value;
+    persist();
+    renderLoadRows();
+    invalidate(true);
+  }
+
   function loadRow(row,index){
     const tr=make('tr');
     const defs=[['name','text','Ej. lámpara'],['qty','number','Unidades'],['watts','number','Potencia W'],['hours','number','Horas al día']];
@@ -540,6 +563,7 @@
     const file=makePDF(),link=make('a'),url=URL.createObjectURL(file);link.href=url;link.download='Blackhole01_Propuesta_Solar.pdf';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);setMessage('solarReportMessage','PDF generado y descargado. La propuesta es preliminar.',true);
   }catch(err){setMessage('solarReportMessage',err.message);}}
   function init(){fromStorage();loadFields();attachFields();renderLoadRows();renderCatalog();showBatteryFields();updateProductFields();setStep(state.selectedStep);
+    $('solarLoadDemo').addEventListener('click',loadDemoClassroom);
     $('solarAddLoad').addEventListener('click',()=>{if(state.loads.length>=300)return;state.loads.push({name:'',qty:'',watts:'',hours:''});persist();renderLoadRows();invalidate(true);});
     $('solarProductType').addEventListener('change',updateProductFields);
     $('solarCatalogForm').addEventListener('submit',onSaveProduct);
