@@ -346,6 +346,7 @@
   function printCheck(checks,parent){const box=make('div',undefined,'solar-checks');checks.forEach(c=>box.append(make('p',c.text,c.kind==='ok'?'':'warn')));parent.append(box);}
   function renderSizing(result){const root=$('solarSizingSummary');root.replaceChildren(make('h3','Propuesta de dimensionamiento · cálculo preliminar'));
     root.append(statGrid([['Potencia FV requerida',fmt(result.kwRequired,3)+' kWp'],['Potencia FV del arreglo',fmt(result.array.dcW/1000,3)+' kWp'],['Paneles propuestos',result.array.n+' unidades'],['Serie × paralelo',result.array.series+' × '+result.array.parallel],['Generación teórica/día',fmt(result.dayGeneration,2)+' kWh'],['Generación teórica/año',fmt(result.annualGeneration,1)+' kWh']]));
+    root.append(make('p','Consumo por día de uso: '+fmt(result.load.day,3)+' kWh. Potencia requerida: '+fmt(result.load.day,3)+' ÷ ('+fmt(result.hsp)+' × '+fmt(result.pr)+') = '+fmt(result.kwRequired,3)+' kWp.','solar-caption'));
     root.append(make('p','Potencia pico teórica del aula: '+fmt(result.load.peak,1)+' W; inversor: '+fmt(result.inverter.attrs.acW)+' W CA. La generación usa HSP y PR introducidos; no modela sombras ni producción horaria.','solar-caption'));
     if(result.storage)root.append(statGrid([['Baterías',result.storage.n+' unidades'],['Capacidad nominal',fmt(result.storage.nominalKwh,2)+' kWh'],['Voltaje nominal del banco',fmt(result.storage.voltage)+' V']]));
     printCheck(result.checks,root);
@@ -388,6 +389,37 @@
       return {kwp,panels,generation,annual};
     }catch(e){root.replaceChildren(make('p',e.message,'solar-empty'));setMessage('solarQuickMessage',e.message);return null;}
   }
+  function calculateCuliacanExample() {
+    try {
+      loadSummary();
+    } catch (error) {
+      setMessage('solarCalcMessage', error.message);
+      $('solarCalcMessage').scrollIntoView({block: 'center'});
+      return;
+    }
+    const panel = findProduct('panel', 'ref_cs_535');
+    const fields = {
+      solarHsp: '5.81',
+      solarPR: '0.80',
+      solarMode: 'grid',
+      solarBatteryMode: 'none',
+      solarSelectedPanel: panel.id,
+      solarSelectedInverter: 'ref_growatt_3000',
+      solarQuickWp: String(panel.attrs.pmp),
+      solarQuickSource: 'Ficha técnica de Canadian Solar ' + panel.model
+    };
+    for (const [id, value] of Object.entries(fields)) {
+      $(id).value = value;
+      state.fields[id] = value;
+    }
+    persist();
+    showBatteryFields();
+    renderTechnicalSelection();
+    invalidate(true);
+    onCalculate();
+    $('solarSizingSummary').scrollIntoView({block: 'start'});
+  }
+
   function onCalculate(){
     try{sizing=computeSizing();finance=null;renderSizing(sizing);
     setMessage('solarCalcMessage','Diseño calculado con especificaciones técnicas. Para presupuestar, registra precios comprobables de los modelos seleccionados.',true);
@@ -584,6 +616,7 @@
     $('solarGoToLoads').addEventListener('click',()=>setStep(0));
     $('solarGoToCatalog').addEventListener('click',()=>setStep(1));
     ['solarSelectedPanel','solarSelectedInverter','solarBatteryMode'].forEach(id=>$(id).addEventListener('change',renderTechnicalSelection));
+    $('solarCuliacanDesign').addEventListener('click',calculateCuliacanExample);
     $('solarCalculate').addEventListener('click',onCalculate);$('solarEvaluate').addEventListener('click',onEvaluate);
     $('solarExportJSON').addEventListener('click',exportJSON);$('solarImportJSON').addEventListener('click',()=>$('solarJSONFile').click());$('solarJSONFile').addEventListener('change',e=>{importJSON(e.target.files[0]);e.target.value='';});
     $('solarDownloadPDF').addEventListener('click',onPDF);
