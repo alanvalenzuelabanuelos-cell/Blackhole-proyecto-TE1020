@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a0a23">
 <meta name="description" content="Blackhole01: Atlas Eléctrico de México y Cotizador Fotovoltaico. Proyecto académico TE1020.">
 <title>Blackhole01 · Atlas Eléctrico y Cotizador Solar</title>
-<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="solar.css?v=et12-20261106"><script src="app.js" defer></script><script src="maps.js" defer></script><script src="solar.js?v=aula-demo-1" defer></script>
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="solar.css?v=et12-20261106"><script src="app.js" defer></script><script src="maps.js" defer></script><script src="solar.js?v=diseno-culiacan-1" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Saltar al contenido</a>
@@ -203,6 +203,13 @@
     </section>
     <section class="solar-screen" data-solar-screen="2" hidden aria-labelledby="solarStep3Title">
       <div class="solar-screen-head"><span class="eyebrow">03 · MODELO FOTOVOLTAICO</span><h2 id="solarStep3Title">Dimensionamiento y compatibilidad</h2><p>La energía se calcula con horas solares pico y rendimiento global ingresados. El arreglo serie/paralelo se propone mediante comprobaciones eléctricas preliminares a condiciones estándar (STC).</p></div>
+      <div class="solar-notice solar-note-blue">
+        <strong>Ejemplo de diseño para Culiacán</strong>
+        <p>La irradiación global horizontal media es de 5.810 kWh/m² al día, equivalente a 5.81 horas solares pico. El ejemplo usa el plano horizontal como aproximación y supone un factor de desempeño de 0.80. La orientación y las sombras del aula pueden cambiar la generación.</p>
+        <p><a href="https://www.implanculiacan.mx/descargas/planes/PDUCPC_2021/01%20DOCUMENTO/____PDUCPC%202021.pdf#page=40" target="_blank" rel="noopener noreferrer">IMPLAN Culiacán, tabla 2, página 40 · Global Solar Atlas (2020)</a></p>
+        <p>Aplica estos valores al inventario actual con el panel Canadian Solar CS6W-535MS y el inversor Growatt MIN 3000TL-X, conectado a red y sin baterías.</p>
+        <button class="solar-small-btn" id="solarCuliacanDesign" type="button">Calcular con el ejemplo de Culiacán</button>
+      </div>
       <div class="solar-fields solar-three">
         <label>Horas solares pico HSP (h/día) <input id="solarHsp" type="number" min="0.1" max="12" step="any" placeholder="Fuente solar del sitio"></label>
         <label>Factor de desempeño PR (0 a 1) <input id="solarPR" type="number" min="0.1" max="1" step="any" placeholder="Supuesto documentado"></label>
