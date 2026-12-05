@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a0a23">
 <meta name="description" content="Blackhole01: Atlas Eléctrico de México y Cotizador Fotovoltaico. Proyecto académico TE1020.">
 <title>Blackhole01 · Atlas Eléctrico y Cotizador Solar</title>
-<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="solar.css?v=et12-20261106"><script src="app.js" defer></script><script src="maps.js" defer></script><script src="solar.js?v=diseno-culiacan-1" defer></script>
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="solar.css?v=et12-20261106"><script src="app.js" defer></script><script src="maps.js" defer></script><script src="solar.js?v=cotizacion-mx-1" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Saltar al contenido</a>
@@ -238,7 +238,15 @@
       <div class="solar-safety"><strong>Revisión pendiente por especialista:</strong> temperatura ambiente mínima y Voc en frío, conductores, protecciones, puesta a tierra, tensión de red, número de entradas por MPPT, BMS, normativa y estudio estructural. No conectar equipos basándose exclusivamente en este simulador.</div>
     </section>
     <section class="solar-screen" data-solar-screen="3" hidden aria-labelledby="solarStep4Title">
-      <div class="solar-screen-head"><span class="eyebrow">04 · MODELO COMERCIAL</span><h2 id="solarStep4Title">Inversión, ahorro y retorno</h2><p>Los precios de equipos provienen del catálogo que tú registras. Ingresa los costos de servicios y una tarifa verificable para calcular la evaluación económica.</p></div>
+      <div class="solar-screen-head"><span class="eyebrow">04 · MODELO COMERCIAL</span><h2 id="solarStep4Title">Inversión, ahorro y retorno</h2><p>Puedes usar tus cotizaciones o comparar el diseño con una opción que tiene precios publicados en México. Ajusta la tarifa y los costos a los de tu aula.</p></div>
+      <div class="solar-notice solar-note-blue">
+        <h3>Opción comercial para el aula de Culiacán</h3>
+        <p>Se recalcula el inventario actual con paneles Jinko Solar de 475 Wp y un inversor Growatt MIC de 3 kW conectado a red. Puedes recuperar el diseño de 535 Wp en Diseño con «Calcular con el ejemplo de Culiacán».</p>
+        <div id="solarMarketOffers"></div>
+        <p>Consulta del 4 de diciembre de 2026. El panel incluye IVA. Para envío, Enertik muestra un embalaje opcional de $241 por panel. Confirma el flete a Culiacán y las condiciones fiscales del inversor con su proveedor.</p>
+        <p>Los campos vacíos usan estos supuestos editables: 5.81 horas solares pico, desempeño de 0.80, tarifa de $2.50/kWh, aprovechamiento del 50 %, operación de $400/año, instalación de $3,500 y materiales de $4,000. Otros costos parten de $0 para retiro en bodega. Para entrega, agrega embalaje y flete en «Otros costos».</p>
+        <button type="button" class="solar-small-btn" id="solarMarketQuote">Cotizar con precios de México</button>
+      </div>
       <div class="solar-fields solar-three">
         <label>Tarifa de electricidad (MXN/kWh) <input id="solarTariff" type="number" min="0" step="any" placeholder="Según recibo y tarifa"></label>
         <label>Energía FV aprovechable (%) <input id="solarUtilization" type="number" min="0" max="100" step="any" placeholder="0 a 100 · supuesto"></label>
@@ -266,3 +274,4 @@
 <footer>© 2026 BLACKHOLE01 · Photon Labs · TE1020 · Proyecto académico · <a href="#fuentes">Fuentes y limitaciones</a></footer>
 </div></div>
 </body></html>
+
